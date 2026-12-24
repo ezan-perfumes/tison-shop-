@@ -1,47 +1,46 @@
 <!DOCTYPE html>
 <html lang="am">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Perfume Shop</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <style>
-    body { font-family: sans-serif; margin: 0; padding: 12px; background: #f6f6f6; }
-    h1 { font-size: 20px; text-align: center; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .card { background: #fff; border-radius: 12px; padding: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
-    .card img { width: 100%; border-radius: 8px; }
-    .name { font-weight: bold; margin-top: 8px; }
-    .desc { font-size: 13px; color: #666; }
-    .price { margin-top: 6px; color: #0a7d3b; font-weight: bold; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tsi Shop</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#070a14;--card:#0e1424;--line:#1c2540;--wine:#8e2a5b;--wine-soft:#c26a96;--text:#ece8f0;--mute:#8d93ab}
+*{box-sizing:border-box}
+body{margin:0;padding:14px 12px 28px;font-family:system-ui,sans-serif;background:linear-gradient(180deg,#0a0f20 0%,var(--bg) 60%);color:var(--text);min-height:100vh}
+header{text-align:center;padding:14px 0 18px}
+h1{margin:0;font-size:24px;letter-spacing:.5px;font-weight:600}
+header p{margin:6px 0 0;color:var(--mute);font-size:13px}
+header::after{content:"";display:block;width:48px;height:3px;border-radius:2px;background:var(--wine);margin:14px auto 0}
+main{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+article{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+article img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#fff}
+.info{padding:10px 10px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
+h2{margin:0;font-size:14px;font-weight:600;line-height:1.3}
+.price{margin-top:auto;color:var(--wine-soft);font-size:13px}
+button{margin-top:4px;border:0;border-radius:8px;padding:9px;background:var(--wine);color:#fff;font-size:13px;font-weight:600}
+button:active{background:#6f1f47}
+</style>
 </head>
 <body>
-  <h1>የሽቶ ሱቅ</h1>
-  <div class="grid" id="list"></div>
-
-  <script>
-    const tg = window.Telegram.WebApp;
-    tg.ready();
-    tg.expand();
-
-    const perfumes = [
-      { name: "Rose Oud", desc: "ጣፋጭ እና ሞቅ ያለ መዓዛ", price: "2500 ብር", img: "https://placehold.co/300x300?text=Rose+Oud" },
-      { name: "Fresh Citrus", desc: "ትኩስ እና ቀላል መዓዛ", price: "1800 ብር", img: "https://placehold.co/300x300?text=Citrus" },
-      { name: "Night Musk", desc: "ጠንካራ የምሽት መዓዛ", price: "3000 ብር", img: "https://placehold.co/300x300?text=Musk" }
-    ];
-
-    const list = document.getElementById("list");
-    perfumes.forEach(p => {
-      const card = document.createElement("div");
-      card.className = "card";
-      card.innerHTML =
-        '<img src="' + p.img + '">' +
-        '<div class="name">' + p.name + '</div>' +
-        '<div class="desc">' + p.desc + '</div>' +
-        '<div class="price">' + p.price + '</div>';
-      list.appendChild(card);
-    });
-  </script>
+<header><h1>Tsi Shop</h1><p>ኦሪጃንል ሽቶዎች</p></header>
+<main id="list"></main>
+<script>
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); tg.setHeaderColor("#070a14"); tg.setBackgroundColor("#070a14"); }
+// Change the prices here
+const perfumes = [
+  ["Valentino Uomo", "ዋጃ ይጠይቁ", "valentino-black.jpg"],
+  ["Valentino Donna", "ዋጃ ይጠይቁ", "valentino-pink.jpg"],
+  ["Zara Black", "ዋጃ ይጠይቁ", "zara-black.jpg"],
+  ["Lattafa Asad", "ዋጃ ይጠይቁ", "asad.jpg"],
+  ["Kayali Eden Juicy Apple", "ዋጃ ይጠይቁ", "kayali.jpg"],
+  ["Rave Now Women", "ዋጃ ይጠይቁ", "now-women.jpg"]
+];
+document.getElementById("list").innerHTML = perfumes.map(([n,p,i]) =>
+  `<article><img src="${i}" alt="${n}"><div class="info"><h2>${n}</h2><div class="price">${p}</div><button>እዘዝ</button></div></article>`).join("");
+</script>
 </body>
 </html>
+<
