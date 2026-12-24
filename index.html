@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Perfume Shop</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    body { font-family: sans-serif; margin: 0; padding: 12px; background: #f6f6f6; }
+    h1 { font-size: 20px; text-align: center; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .card { background: #fff; border-radius: 12px; padding: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+    .card img { width: 100%; border-radius: 8px; }
+    .name { font-weight: bold; margin-top: 8px; }
+    .desc { font-size: 13px; color: #666; }
+    .price { margin-top: 6px; color: #0a7d3b; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>የሽቶ ሱቅ</h1>
+  <div class="grid" id="list"></div>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand();
+
+    const perfumes = [
+      { name: "Rose Oud", desc: "ጣፋጭ እና ሞቅ ያለ መዓዛ", price: "2500 ብር", img: "https://placehold.co/300x300?text=Rose+Oud" },
+      { name: "Fresh Citrus", desc: "ትኩስ እና ቀላል መዓዛ", price: "1800 ብር", img: "https://placehold.co/300x300?text=Citrus" },
+      { name: "Night Musk", desc: "ጠንካራ የምሽት መዓዛ", price: "3000 ብር", img: "https://placehold.co/300x300?text=Musk" }
+    ];
+
+    const list = document.getElementById("list");
+    perfumes.forEach(p => {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML =
+        '<img src="' + p.img + '">' +
+        '<div class="name">' + p.name + '</div>' +
+        '<div class="desc">' + p.desc + '</div>' +
+        '<div class="price">' + p.price + '</div>';
+      list.appendChild(card);
+    });
+  </script>
+</body>
+</html>
