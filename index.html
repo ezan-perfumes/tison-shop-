@@ -1,46 +1,342 @@
+
 <!DOCTYPE html>
 <html lang="am">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tsi Shop</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{--bg:#070a14;--card:#0e1424;--line:#1c2540;--wine:#8e2a5b;--wine-soft:#c26a96;--text:#ece8f0;--mute:#8d93ab}
+:root{
+--bg:#080b16;--card:#11182a;--line:#252e47;
+--wine:#96365f;--pink:#d58aaa;--text:#f5f1f5;
+--mute:#9299ad
+}
 *{box-sizing:border-box}
-body{margin:0;padding:14px 12px 28px;font-family:system-ui,sans-serif;background:linear-gradient(180deg,#0a0f20 0%,var(--bg) 60%);color:var(--text);min-height:100vh}
-header{text-align:center;padding:14px 0 18px}
-h1{margin:0;font-size:24px;letter-spacing:.5px;font-weight:600}
-header p{margin:6px 0 0;color:var(--mute);font-size:13px}
-header::after{content:"";display:block;width:48px;height:3px;border-radius:2px;background:var(--wine);margin:14px auto 0}
-main{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-article{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
-article img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#fff}
-.info{padding:10px 10px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
-h2{margin:0;font-size:14px;font-weight:600;line-height:1.3}
-.price{margin-top:auto;color:var(--wine-soft);font-size:13px}
-button{margin-top:4px;border:0;border-radius:8px;padding:9px;background:var(--wine);color:#fff;font-size:13px;font-weight:600}
-button:active{background:#6f1f47}
+body{
+margin:0;padding:14px 14px 90px;
+font-family:system-ui,sans-serif;
+background:var(--bg);color:var(--text)
+}
+header{text-align:center;padding:20px}
+header h1{font-size:28px;margin:0}
+header p{color:var(--mute);font-size:13px}
+.search{
+width:100%;padding:14px;border-radius:10px;
+border:1px solid var(--line);background:var(--card);
+color:white;margin:10px 0 18px
+}
+.categories{
+display:flex;gap:8px;overflow-x:auto;
+padding-bottom:16px
+}
+.categories button{
+white-space:nowrap;padding:10px 15px;
+border-radius:22px;border:1px solid var(--line);
+background:var(--card);color:white
+}
+.categories button.active{
+background:var(--wine)
+}
+#list{
+display:grid;grid-template-columns:1fr 1fr;gap:12px
+}
+article{
+background:var(--card);border:1px solid var(--line);
+border-radius:13px;overflow:hidden
+}
+article img{
+width:100%;aspect-ratio:1;object-fit:cover;
+background:#202438
+}
+.info{padding:10px}
+.info h3{font-size:14px;margin:0 0 8px}
+.price{color:var(--pink);font-size:13px}
+button{font-family:inherit;cursor:pointer}
+.add,.checkout{
+width:100%;padding:12px;margin-top:10px;
+background:var(--wine);color:white;
+border:0;border-radius:8px
+}
+.cart{
+position:fixed;bottom:15px;right:15px;
+padding:15px 22px;background:var(--wine);
+color:white;border:0;border-radius:30px;
+font-weight:bold
+}
+.panel{
+display:none;position:fixed;inset:0;
+background:#000b;z-index:10;
+align-items:flex-end;justify-content:center
+}
+.panel-content{
+background:#11182a;width:100%;max-width:500px;
+max-height:85vh;overflow:auto;padding:20px;
+border-radius:20px 20px 0 0
+}
+.panel-content input{
+width:100%;padding:13px;margin:8px 0;
+background:#080b16;border:1px solid var(--line);
+border-radius:8px;color:white
+}
+.close{
+float:right;background:none;color:white;
+border:0;font-size:25px
+}
+.cart-item{
+display:flex;justify-content:space-between;
+gap:10px;padding:12px 0;
+border-bottom:1px solid var(--line)
+}
+.cart-item button{
+background:#55213c;color:white;
+border:0;padding:5px 10px;border-radius:5px
+}
+.empty{
+grid-column:span 2;text-align:center;
+padding:30px;color:var(--mute)
+}
 </style>
 </head>
 <body>
-<header><h1>Tsi Shop</h1><p>ኦሪጃንል ሽቶዎች</p></header>
+
+<header>
+<h1>Tsi Shop</h1>
+<p>Discover Your Style • ኦሪጂናል ምርቶች</p>
+</header>
+
+<input class="search" id="search"
+placeholder="🔍 ምርት ፈልግ...">
+
+<nav class="categories" id="categories">
+<button class="active" data-cat="all">ሁሉም</button>
+<button data-cat="perfumes">ሽቶዎች</button>
+<button data-cat="clothing">ልብሶች</button>
+<button data-cat="shoes">ጫማዎች</button>
+<button data-cat="electronics">ኤሌክትሮኒክስ</button>
+</nav>
+
 <main id="list"></main>
+
+<button class="cart" onclick="openCart()">
+🛒 Cart (<span id="count">0</span>)
+</button>
+
+<div class="panel" id="cartPanel">
+<div class="panel-content">
+<button class="close" onclick="closePanels()">×</button>
+<h2>🛒 Shopping Cart</h2>
+<div id="cartItems"></div>
+<h3 id="total"></h3>
+<button class="checkout" onclick="openCheckout()">
+Checkout
+</button>
+</div>
+</div>
+
+<div class="panel" id="checkoutPanel">
+<div class="panel-content">
+<button class="close" onclick="closePanels()">×</button>
+<h2>Complete Order</h2>
+<form id="orderForm">
+<input id="customer" placeholder="ሙሉ ስም" required>
+<input id="phone" type="tel" placeholder="ስልክ ቁጥር" required>
+<input id="address" placeholder="የመላኪያ አድራሻ" required>
+<button class="checkout" type="submit">
+ትዕዛዝ አስገባ
+</button>
+</form>
+</div>
+</div>
+
 <script>
-const tg = window.Telegram && window.Telegram.WebApp;
-if (tg) { tg.ready(); tg.expand(); tg.setHeaderColor("#070a14"); tg.setBackgroundColor("#070a14"); }
-// Change the prices here
-const perfumes = [
-  ["Valentino Uomo", "ዋጃ ይጠይቁ", "valentino-black.jpg"],
-  ["Valentino Donna", "ዋጃ ይጠይቁ", "valentino-pink.jpg"],
-  ["Zara Black", "ዋጃ ይጠይቁ", "zara-black.jpg"],
-  ["Lattafa Asad", "ዋጃ ይጠይቁ", "asad.jpg"],
-  ["Kayali Eden Juicy Apple", "ዋጃ ይጠይቁ", "kayali.jpg"],
-  ["Rave Now Women", "ዋጃ ይጠይቁ", "now-women.jpg"]
+const tg=window.Telegram?.WebApp;
+if(tg){
+tg.ready();
+tg.expand();
+tg.setHeaderColor("#080b16");
+tg.setBackgroundColor("#080b16");
+}
+
+// አዲስ ምርት እዚህ ጨምር
+const products=[
+{id:1,name:"Valentino Uomo",category:"perfumes",price:0,image:"valentino-black.jpg"},
+{id:2,name:"Valentino Donna",category:"perfumes",price:0,image:"valentino-pink.jpg"},
+{id:3,name:"Zara Black",category:"perfumes",price:0,image:"zara-black.jpg"},
+{id:4,name:"Lattafa Asad",category:"perfumes",price:0,image:"asad.jpg"},
+{id:5,name:"Kayali Eden",category:"perfumes",price:0,image:"kayali.jpg"},
+{id:6,name:"Rave Now Women",category:"perfumes",price:0,image:"now-women.jpg"},
+
+{id:7,name:"Classic T-Shirt",category:"clothing",price:800,image:"shirt.jpg"},
+{id:8,name:"Men Jacket",category:"clothing",price:1800,image:"jacket.jpg"},
+{id:9,name:"Women Dress",category:"clothing",price:1500,image:"dress.jpg"},
+
+{id:10,name:"Nike Air Max",category:"shoes",price:3500,image:"nike.jpg"},
+{id:11,name:"Adidas Sneakers",category:"shoes",price:3000,image:"adidas.jpg"},
+{id:12,name:"Classic Shoes",category:"shoes",price:2500,image:"classic-shoes.jpg"},
+
+{id:13,name:"Wireless Headphones",category:"electronics",price:2200,image:"headphones.jpg"},
+{id:14,name:"Smart Watch",category:"electronics",price:2800,image:"watch.jpg"},
+{id:15,name:"Bluetooth Speaker",category:"electronics",price:1900,image:"speaker.jpg"}
 ];
-document.getElementById("list").innerHTML = perfumes.map(([n,p,i]) =>
-  `<article><img src="${i}" alt="${n}"><div class="info"><h2>${n}</h2><div class="price">${p}</div><button>እዘዝ</button></div></article>`).join("");
+
+let category="all";
+let cart=[];
+
+function render(){
+const q=document.getElementById("search").value.toLowerCase();
+const filtered=products.filter(p=>
+(category==="all"||p.category===category)&&
+p.name.toLowerCase().includes(q)
+);
+const list=document.getElementById("list");
+list.innerHTML="";
+
+if(!filtered.length){
+list.innerHTML='<p class="empty">ምርት አልተገኘም</p>';
+return;
+}
+
+filtered.forEach(p=>{
+const article=document.createElement("article");
+const img=document.createElement("img");
+img.src=p.image;
+img.alt=p.name;
+
+const info=document.createElement("div");
+info.className="info";
+
+const h=document.createElement("h3");
+h.textContent=p.name;
+
+const price=document.createElement("div");
+price.className="price";
+price.textContent=p.price>0?
+p.price.toLocaleString()+" ETB":"ዋጋ ይጠይቁ";
+
+const btn=document.createElement("button");
+btn.className="add";
+btn.textContent="እዘዝ +";
+btn.onclick=()=>add(p.id);
+
+info.append(h,price,btn);
+article.append(img,info);
+list.append(article);
+});
+}
+
+document.getElementById("categories").onclick=e=>{
+if(e.target.dataset.cat===undefined)return;
+category=e.target.dataset.cat;
+document.querySelectorAll(".categories button")
+.forEach(b=>b.classList.toggle("active",b===e.target));
+render();
+};
+
+document.getElementById("search").oninput=render;
+
+function add(id){
+const item=cart.find(x=>x.id===id);
+if(item)item.qty++;
+else cart.push({id,qty:1});
+updateCart();
+}
+
+function updateCart(){
+document.getElementById("count").textContent=
+cart.reduce((s,x)=>s+x.qty,0);
+
+const box=document.getElementById("cartItems");
+box.innerHTML="";
+let total=0;
+
+cart.forEach(item=>{
+const p=products.find(x=>x.id===item.id);
+total+=p.price*item.qty;
+
+const row=document.createElement("div");
+row.className="cart-item";
+
+const name=document.createElement("span");
+name.textContent=p.name+" × "+item.qty;
+
+const actions=document.createElement("div");
+
+const minus=document.createElement("button");
+minus.textContent="−";
+minus.onclick=()=>change(item.id,-1);
+
+const plus=document.createElement("button");
+plus.textContent="+";
+plus.onclick=()=>change(item.id,1);
+
+actions.append(minus,plus);
+row.append(name,actions);
+box.append(row);
+});
+
+document.getElementById("total").textContent=
+"Total: "+total.toLocaleString()+" ETB";
+}
+
+function change(id,n){
+const item=cart.find(x=>x.id===id);
+if(!item)return;
+item.qty+=n;
+if(item.qty<=0)cart=cart.filter(x=>x.id!==id);
+updateCart();
+}
+
+function openCart(){
+updateCart();
+document.getElementById("cartPanel").style.display="flex";
+}
+
+function openCheckout(){
+if(!cart.length){
+alert("Cart ባዶ ነው!");
+return;
+}
+document.getElementById("cartPanel").style.display="none";
+document.getElementById("checkoutPanel").style.display="flex";
+}
+
+function closePanels(){
+document.querySelectorAll(".panel")
+.forEach(p=>p.style.display="none");
+}
+
+document.getElementById("orderForm").onsubmit=e=>{
+e.preventDefault();
+
+if(!cart.length)return;
+
+const order={
+customer:document.getElementById("customer").value,
+phone:document.getElementById("phone").value,
+address:document.getElementById("address").value,
+items:cart.map(item=>{
+const p=products.find(x=>x.id===item.id);
+return {name:p.name,quantity:item.qty,price:p.price};
+}),
+total:cart.reduce((s,x)=>{
+const p=products.find(y=>y.id===x.id);
+return s+p.price*x.qty;
+},0)
+};
+
+if(tg){
+tg.sendData(JSON.stringify(order));
+}else{
+alert("Telegram Web App ውስጥ ሲከፈት ትዕዛዙ ይላካል።");
+}
+
+cart=[];
+updateCart();
+closePanels();
+};
+
+render();
 </script>
 </body>
 </html>
-<
